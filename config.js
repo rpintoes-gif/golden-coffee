@@ -5,7 +5,7 @@
 window.CONFIG = {
   nombre: "The Golden Coffee",
   sub: "by Salud Digital",
-  whatsapp: "",      // número del local, ej "56912345678" (sin +). Vacío: WhatsApp pide el contacto
+  whatsapps: ["56956733059", "56982940225"], // WhatsApp(s) del local (sin +). Si hay más de uno, el cliente elige
   direccion: "",     // vacío = no se muestra
   horario: "",       // ej "Lunes a sábado, 8:00 a 20:00"
   instagram: "",     // ej "thegoldencoffee"

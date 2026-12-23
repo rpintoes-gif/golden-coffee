@@ -10,7 +10,7 @@ const item=id=>C.carta.find(x=>x.id===id);
 let carro=lee("carro",[]).filter(l=>item(l.id)), favs=lee("favs",[]), hist=lee("hist",[]);
 let sellos=lee("sellos",0), canjes=lee("canjes",[]);
 let datos=lee("datos",{nombre:"",modo:"llevar",mesa:"",hora:""});
-let tab="inicio", q="", sel=null, pin="", accion="", fallos=0, espera=0, enviando=null;
+let tab="inicio", q="", sel=null, pin="", accion="", fallos=0, espera=0, enviando=null, pendienteTxt="";
 
 const I={inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',carta:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.500a2.500 2.500 0 0 1 0 5H17" fill="none"/><path d="M8 2v2.500M13 2v2.500" fill="none"/>',tarjeta:'<path d="M3 7h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 10h18" fill="none"/>',pedido:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/>'};
 const N={inicio:"Inicio",carta:"Carta",tarjeta:"Mi tarjeta",pedido:"Pedido"};
@@ -106,7 +106,7 @@ function hoja(){const i=item(sel.id),sc=H.querySelector(".cont"),y=sc?sc.scrollT
  ${i.l?`<div class="op"><h3>Leche</h3><div class="ops">${C.leches.map(t=>`<button class="o ${sel.leche===t.id?"on":""}" data-leche="${t.id}">${t.n}${t.p?`<small>+${clp(t.p)}</small>`:""}</button>`).join("")}</div></div>`:""}
  ${i.sir?`<div class="op"><h3>Sirope</h3><div class="ops">${C.siropes.map(t=>`<button class="o ${sel.sirope===t.id?"on":""}" data-sirope="${t.id}">${t.n}</button>`).join("")}</div></div>`:""}
  ${i.s?`<div class="op"><h3>Extra</h3><div class="ops"><button class="o ${sel.shot?"on":""}" data-shot aria-pressed="${sel.shot}">Shot de espresso<small>+${clp(C.shotExtra)}</small></button></div></div>`:""}
- <div class="op"><h3>Nota</h3><textarea id="nota" rows="2" maxlength="140" aria-label="Nota para el barista" placeholder="Ej: sin azúcar, bien caliente">${esc(sel.nota)}</textarea></div></div></div>
+ <div class="op"><h3>Nota</h3><textarea id="nota" rows="2" maxlength="300" aria-label="Nota para el barista" placeholder="Ej: sin azúcar, bien caliente">${esc(sel.nota)}</textarea></div></div></div>
  <div class="pie"><div class="cant"><button data-n="-1" aria-label="Menos">−</button><span class="num">${sel.n}</span><button data-n="1" aria-label="Más">+</button></div><button class="btn entre" data-agregar><span>${sel.k!=null?"Guardar":"Agregar"}</span><span class="num">${clp(unit(sel)*sel.n)}</span></button></div>`;
  const c=H.querySelector(".cont");if(y&&c)c.scrollTop=y}
 const igual=(a,b)=>["id","leche","shot","sirope","nota"].every(k=>a[k]===b[k]);
@@ -124,14 +124,18 @@ function tecla(t){
  if(pin!==C.pinLocal){pin="";if(++fallos>=5){fallos=0;espera=Date.now()+30000}teclado(espera>Date.now()?"Demasiados intentos. Espera 30 segundos":"PIN incorrecto");return}
  fallos=0;pin="";if(accion==="canje")entregar();else timbrar()}
 
+function nums(){return (C.whatsapps&&C.whatsapps.length)?C.whatsapps:(C.whatsapp?[C.whatsapp]:[""])}
+function fmtTel(n){const d=(""+n).replace(/\D/g,"");const m=d.match(/^56(9)(\d{4})(\d{4})$/);return m?`+56 ${m[1]} ${m[2]} ${m[3]}`:(d?"+"+d:"WhatsApp")}
+function mandar(num,txt){if(window.Android&&Android.enviar)Android.enviar(num,txt);else window.open("https://wa.me/"+num+"?text="+encodeURIComponent(txt));setTimeout(pregunta,900)}
 function enviar(){
  if(!datos.nombre.trim()){const n=$("#nom");n.focus();n.scrollIntoView({block:"center"});aviso("Escribe tu nombre para el pedido");return}
  const lin=carro.map(l=>`${l.n} x ${item(l.id).n}${detalle(l)?" ("+detalle(l)+")":""}: ${clp(unit(l)*l.n)}${l.nota?"\n   Nota: "+l.nota:""}`);
  const como=datos.modo==="servir"?"Para servir en el local"+(datos.mesa.trim()?", mesa "+datos.mesa.trim():""):"Para llevar"+(datos.hora?", retiro a las "+datos.hora:"");
  const txt=`🐶 *Pedido ${C.nombre}*\nNombre: ${datos.nombre.trim()}\n${como}\n\n${lin.join("\n")}\n\n*Total: ${clp(total())}*`;
  enviando={f:Date.now(),total:total(),lineas:carro.map(l=>Object.assign({},l))};
- if(window.Android&&Android.enviar)Android.enviar(C.whatsapp,txt);else window.open("https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(txt));
- setTimeout(pregunta,900)}
+ const ns=nums();
+ if(ns.length>1){pendienteTxt=txt;H.innerHTML=`<div class="pad"><h2>¿A qué WhatsApp enviamos tu pedido?</h2><p class="sec" style="margin:8px 0 18px">Elige el contacto del local.</p>${ns.map(n=>`<button class="btn" style="margin-bottom:12px" data-wnum="${n}">${fmtTel(n)}</button>`).join("")}<button class="btn linea" data-cerrar>Cancelar</button></div>`;abre();return}
+ mandar(ns[0],txt)}
 function pregunta(){if(!enviando)return;sel=null;H.innerHTML=`<div class="pad"><h2>¿Enviaste el pedido?</h2><p class="sec" style="margin:8px 0 18px">Si ya lo mandaste por WhatsApp, lo guardamos en tu historial y vaciamos el carrito. Puedes pagar en el local o por transferencia:</p>${bloqueTransfer()}<button class="btn" style="margin-top:16px" data-listo="1">Sí, ya lo envié</button><button class="btn linea" style="margin-top:12px" data-listo="0">No, seguir editando</button></div>`;abre()}
 
 document.addEventListener("click",e=>{
@@ -148,6 +152,7 @@ document.addEventListener("click",e=>{
  else if(d.mas){const l=carro[d.mas];l.n=Math.min(20,l.n+ +d.d);if(l.n<1)carro.splice(d.mas,1);guarda("carro",carro);pinta()}
  else if(d.modo){datos.modo=d.modo;guarda("datos",datos);pinta()}
  else if("enviar" in d)enviar();
+ else if(d.wnum){const t=pendienteTxt;cierra();mandar(d.wnum,t)}
  else if(d.listo){const p=enviando;enviando=null;cierra();if(d.listo==="1"&&p){hist=[p].concat(hist).slice(0,20);guarda("hist",hist);carro=[];guarda("carro",carro);ir("inicio");aviso("Pedido guardado. ¡Gracias!")}}
  else if(d.rep){const p=hist[d.rep];p.lineas.filter(l=>item(l.id)).forEach(l=>suma(Object.assign({},l)));guarda("carro",carro);ir("pedido")}
  else if(d.cat){const g=$("#g-"+d.cat);if(g)V.scrollTo({top:g.offsetTop-58,behavior:"smooth"})}
