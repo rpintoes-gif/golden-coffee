@@ -86,6 +86,20 @@ function lista(){const n=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u
  const r=C.categorias.map(c=>{const p=C.carta.filter(i=>i.c===c.id&&(!b||n(i.n+" "+i.sub+" "+i.d).includes(b)));return p.length?`<section class="grupo" id="g-${c.id}"><h2>${esc(c.n)}</h2><div class="rej">${p.map(prod).join("")}</div></section>`:""}).join("");
  return r||`<div class="vacio"><h2>No encontramos “${esc(q)}”</h2><p class="sec">Prueba con otra palabra, como “latte” o “tonic”.</p></div>`}
 
+function showIntro(done){
+ const host=document.getElementById("app")||document.body;
+ const o=document.createElement("div");o.id="intro";
+ o.innerHTML=`<video id="iv" playsinline webkit-playsinline preload="auto" src="portada.mp4"></video><button class="ib snd" data-sound hidden>🔊 Activar sonido</button><button class="ib skip" data-skipintro>Saltar ▸</button>`;
+ host.appendChild(o);
+ const v=o.querySelector("#iv");let ido=false;
+ const fin=()=>{if(ido)return;ido=true;try{v.pause()}catch(e){}o.remove();done()};
+ o.querySelector("[data-skipintro]").addEventListener("click",fin);
+ v.addEventListener("ended",fin);v.addEventListener("error",fin);
+ if(window.Android&&Android.barra)Android.barra("#EDA91E");
+ v.muted=false;v.volume=1;
+ const pr=v.play();
+ if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const sb=o.querySelector("[data-sound]");sb.hidden=false;sb.addEventListener("click",()=>{v.muted=false;v.currentTime=0;v.play();sb.hidden=true});v.play().catch(fin)});
+}
 function bienvenida(){
  $("#nav").innerHTML="";
  V.innerHTML=`<div class="bienv"><img class="logo" src="logo.png" alt="${esc(C.nombre)}"><div class="marca">${esc(C.nombre)}</div><div class="sub2">${esc(C.sub)}</div><h1>¡Hola! ¿Cómo te llamas?</h1><p class="sec" style="font-size:16px;margin-top:6px">Así te saludamos y dejamos tu nombre listo en cada pedido.</p><input id="bien-nom" class="campo" placeholder="Tu nombre" maxlength="40" autocomplete="name" enterkeyhint="done" value="${esc(datos.nombre)}"><button class="btn" data-bienvenida>Comenzar</button><button class="btn linea" style="margin-top:12px" data-saltar>Ahora no</button></div>`;
@@ -170,5 +184,6 @@ document.addEventListener("input",e=>{const t=e.target;
 V.addEventListener("scroll",()=>{if(tab!=="carta")return;let a=null;document.querySelectorAll(".grupo").forEach(g=>{if(a===null||g.offsetTop-90<=V.scrollTop)a=g.id.slice(2)});
  document.querySelectorAll(".cats .pil").forEach(p=>{const on=p.dataset.cat===a;if(on&&!p.classList.contains("on")){const c=p.parentNode;c.scrollTo({left:p.offsetLeft-20,behavior:"smooth"})}p.classList.toggle("on",on)})},{passive:true});
 window.atras=()=>{if(document.body.classList.contains("abierta")){enviando=null;cierra();return true}if(tab!=="inicio"){ir("inicio");return true}return false};
-lee("onboard",0)?pinta(true):bienvenida();
+function arranca(){lee("onboard",0)?pinta(true):bienvenida()}
+showIntro(arranca);
 })();
