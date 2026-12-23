@@ -55,7 +55,6 @@ const vistas={
   <button class="tira" data-tab="tarjeta"><span>${tira}</span><span class="moneda">${listo()?paw("#EDA91E"):Math.min(sellos,META)+"/"+META}</span></button>
   <div class="pad">${u?`<h2>Lo mismo de la otra vez</h2><div class="hist" style="border:0;padding-bottom:26px"><span class="sec">${esc(u.lineas.map(l=>l.n+" "+(item(l.id)||{n:"producto"}).n).join(", "))}</span><button class="pil" data-rep="0">Repetir</button></div>`:""}
   ${f.length?`<h2>Tus favoritos</h2><div class="carr" style="margin-bottom:28px">${f.map(prod).join("")}</div>`:""}
-  <h2>De la casa</h2><div class="carr">${C.carta.filter(i=>i.casa).map(prod).join("")}</div>
   ${loc.length?`<h2 style="margin-top:32px">El local</h2>${loc.map(x=>`<p style="margin-top:10px"><b>${x[0]}</b><br><span class="sec">${esc(x[1])}</span></p>`).join("")}`:""}
   <p class="sec" style="text-align:center;margin:34px 0 10px">${esc(C.nombre)} · ${esc(C.sub)}</p></div>`;
  },
