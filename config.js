@@ -5,7 +5,10 @@
 window.CONFIG = {
   nombre: "The Golden Coffee",
   sub: "by Salud Digital",
-  whatsapps: ["56956733059", "56982940225"], // WhatsApp(s) del local (sin +). Si hay más de uno, el cliente elige
+  whatsapps: [
+    { n: "56956733059", nombre: "Esteban" },
+    { n: "56982940225", nombre: "Franco" }
+  ], // WhatsApp(s) del local. Si hay más de uno, el cliente elige por nombre
   direccion: "",     // vacío = no se muestra
   horario: "",       // ej "Lunes a sábado, 8:00 a 20:00"
   instagram: "",     // ej "thegoldencoffee"

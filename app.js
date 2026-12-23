@@ -123,7 +123,8 @@ function tecla(t){
  if(pin!==C.pinLocal){pin="";if(++fallos>=5){fallos=0;espera=Date.now()+30000}teclado(espera>Date.now()?"Demasiados intentos. Espera 30 segundos":"PIN incorrecto");return}
  fallos=0;pin="";if(accion==="canje")entregar();else timbrar()}
 
-function nums(){return (C.whatsapps&&C.whatsapps.length)?C.whatsapps:(C.whatsapp?[C.whatsapp]:[""])}
+function nums(){const w=(C.whatsapps&&C.whatsapps.length)?C.whatsapps:(C.whatsapp?[C.whatsapp]:[""]);return w.map(e=>typeof e==="string"?{n:e,nombre:""}:e)}
+function etiq(e){return e.nombre||e.label||fmtTel(e.n)}
 function fmtTel(n){const d=(""+n).replace(/\D/g,"");const m=d.match(/^56(9)(\d{4})(\d{4})$/);return m?`+56 ${m[1]} ${m[2]} ${m[3]}`:(d?"+"+d:"WhatsApp")}
 function mandar(num,txt){if(window.Android&&Android.enviar)Android.enviar(num,txt);else window.open("https://wa.me/"+num+"?text="+encodeURIComponent(txt));setTimeout(pregunta,900)}
 function enviar(){
@@ -133,8 +134,8 @@ function enviar(){
  const txt=`🐶 *Pedido ${C.nombre}*\nNombre: ${datos.nombre.trim()}\n${como}\n\n${lin.join("\n")}\n\n*Total: ${clp(total())}*`;
  enviando={f:Date.now(),total:total(),lineas:carro.map(l=>Object.assign({},l))};
  const ns=nums();
- if(ns.length>1){pendienteTxt=txt;H.innerHTML=`<div class="pad"><h2>¿A qué WhatsApp enviamos tu pedido?</h2><p class="sec" style="margin:8px 0 18px">Elige el contacto del local.</p>${ns.map(n=>`<button class="btn" style="margin-bottom:12px" data-wnum="${n}">${fmtTel(n)}</button>`).join("")}<button class="btn linea" data-cerrar>Cancelar</button></div>`;abre();return}
- mandar(ns[0],txt)}
+ if(ns.length>1){pendienteTxt=txt;H.innerHTML=`<div class="pad"><h2>¿A quién le enviamos tu pedido?</h2><p class="sec" style="margin:8px 0 18px">Elige el contacto del local.</p>${ns.map(e=>`<button class="btn" style="margin-bottom:12px" data-wnum="${e.n}">${esc(etiq(e))}</button>`).join("")}<button class="btn linea" data-cerrar>Cancelar</button></div>`;abre();return}
+ mandar(ns[0].n,txt)}
 function pregunta(){if(!enviando)return;sel=null;H.innerHTML=`<div class="pad"><h2>¿Enviaste el pedido?</h2><p class="sec" style="margin:8px 0 18px">Si ya lo mandaste por WhatsApp, lo guardamos en tu historial y vaciamos el carrito. Puedes pagar en el local o por transferencia:</p>${bloqueTransfer()}<button class="btn" style="margin-top:16px" data-listo="1">Sí, ya lo envié</button><button class="btn linea" style="margin-top:12px" data-listo="0">No, seguir editando</button></div>`;abre()}
 
 document.addEventListener("click",e=>{
